@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chronos: The Time Detective - Simple Past Game</title>
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-soft: #273549;
+      --gold: #f59e0b;
+      --gold-hover: #d97706;
+      --text-light: #f8fafc;
+      --text-muted: #94a3b8;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.15);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.15);
+      --border: #334155;
+      --glow: rgba(245, 158, 11, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-light);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 16px;
+      background-image: 
+        radial-gradient(circle at top right, #1e293b 0%, #0f172a 75%),
+        radial-gradient(var(--border) 1px, transparent 0);
+      background-size: 100% 100%, 24px 24px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 580px;
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .badge-tag {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--gold);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 25px;
+      line-height: 1.2;
+      color: var(--text-light);
+      margin-bottom: 8px;
+    }
+
+    h1 span {
+      color: var(--gold);
+      text-shadow: 0 0 15px var(--glow);
+    }
+
+    h2 {
+      font-size: 19px;
+      margin-bottom: 10px;
+      color: var(--gold);
+    }
+
+    p {
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+
+    /* DETECTIVE ILLUSTRATION */
+    .detective-visual-wrapper {
+      position: relative;
+      width: 145px;
+      height: 155px;
+      margin: 4px auto 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .glow-radar {
+      position: absolute;
+      width: 130px;
+      height: 130px;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.16) 0%, rgba(245, 158, 11, 0) 70%);
+      border-radius: 50%;
+      animation: pulse 2.5s infinite;
+      z-index: 1;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(0.9); opacity: 0.5; }
+      50% { transform: scale(1.1); opacity: 1; }
+    }
+
+    .detective-svg {
+      z-index: 2;
+      filter: drop-shadow(0 10px 15px rgba(0,0,0,0.5));
+    }
+
+    .magnifier {
+      transform-origin: 105px 110px;
+      animation: inspect 4s ease-in-out infinite;
+    }
+
+    @keyframes inspect {
+      0%, 100% { transform: rotate(0deg) translate(0, 0); }
+      33% { transform: rotate(-5deg) translate(-2px, 3px); }
+      66% { transform: rotate(4deg) translate(3px, -2px); }
+    }
+
+    /* Mode Selector */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .mode-card {
+      background: var(--bg-dark);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .mode-card.active {
+      border-color: var(--gold);
+      background: rgba(245, 158, 11, 0.1);
+      box-shadow: 0 0 15px rgba(245, 158, 11, 0.15);
+    }
+
+    .mode-card strong {
+      display: block;
+      font-size: 13.5px;
+      color: var(--text-light);
+      margin-top: 6px;
+    }
+
+    .mode-card small {
+      display: block;
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .form-group {
+      margin-top: 12px;
+      text-align: left;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+    }
+
+    input[type="text"], select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--bg-dark);
+      color: var(--text-light);
+      font-size: 14px;
+      outline: none;
+    }
+
+    input[type="text"]:focus, select:focus {
+      border-color: var(--gold);
+    }
+
+    .group-inputs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .error-msg {
+      color: #fca5a5;
+      background: var(--red-bg);
+      border: 1px solid var(--red);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      margin-top: 12px;
+      display: none;
+      text-align: left;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 14px;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      color: #0f172a;
+    }
+
+    .btn-primary:hover {
+      background: var(--gold-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card-soft);
+      color: var(--text-light);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .btn-sm {
+      width: auto;
+      padding: 7px 12px;
+      font-size: 12px;
+      margin-top: 0;
+    }
+
+    /* Academy Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin: 14px 0;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-dark);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .formula-card {
+      background: var(--bg-dark);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .formula-box {
+      background: var(--bg-card-soft);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fde68a;
+      margin: 8px 0;
+    }
+
+    /* LIVE MINI SCOREBOARD FOR TEAMS */
+    .live-teams-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .mini-team-pill {
+      background: var(--bg-dark);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 9px;
+      text-align: center;
+      transition: all 0.25s;
+    }
+
+    .mini-team-pill.active-turn {
+      border-color: var(--gold);
+      background: rgba(245, 158, 11, 0.16);
+      transform: scale(1.02);
+    }
+
+    .mini-team-pill .t-name {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-team-pill.active-turn .t-name {
+      color: var(--gold);
+      font-weight: 800;
+    }
+
+    .mini-team-pill .t-score {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-light);
+    }
+
+    /* Active Turn Spotlight */
+    .turn-spotlight {
+      background: linear-gradient(90deg, rgba(245,158,11,0.18), rgba(245,158,11,0.05));
+      border-left: 4px solid var(--gold);
+      padding: 9px 14px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .hud-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-dark);
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .hud-item {
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .hud-item span {
+      color: var(--gold);
+    }
+
+    .energy-bar-wrap {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-dark);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .energy-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #10b981, #f59e0b);
+      transition: width 0.4s ease, background 0.3s;
+    }
+
+    /* Case File Card */
+    .case-file {
+      background: var(--bg-dark);
+      border-left: 4px solid var(--gold);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .case-meta {
+      font-size: 11px;
+      color: var(--gold);
+      font-weight: 800;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .dialogue-box {
+      background: var(--bg-card-soft);
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-top: 12px;
+      font-size: 15.5px;
+      color: var(--text-light);
+      line-height: 1.6;
+    }
+
+    .blank-slot {
+      display: inline-block;
+      min-width: 72px;
+      border-bottom: 2px dashed var(--gold);
+      color: var(--gold);
+      font-weight: 800;
+      text-align: center;
+      padding: 0 6px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-card-soft);
+      color: var(--text-light);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--gold);
+      background: #31425b;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-btn.correct {
+      background: var(--green-bg);
+      border-color: var(--green);
+      color: #6ee7b7;
+    }
+
+    .option-btn.wrong {
+      background: var(--red-bg);
+      border-color: var(--red);
+      color: #fca5a5;
+    }
+
+    .opt-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--bg-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .feedback-box {
+      display: none;
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      animation: fadeIn 0.25s ease;
+    }
+
+    .feedback-box.show {
+      display: block;
+    }
+
+    .feedback-box.success {
+      background: var(--green-bg);
+      border-color: var(--green);
+    }
+
+    .feedback-box.error {
+      background: var(--red-bg);
+      border-color: var(--red);
+    }
+
+    .feedback-title {
+      font-weight: 800;
+      font-size: 14.5px;
+      margin-bottom: 4px;
+    }
+
+    /* Final Leaderboard All Teams Simultaneously */
+    .leaderboard-card {
+      background: var(--bg-dark);
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .lb-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg-card-soft);
+      margin-bottom: 10px;
+      border-left: 5px solid var(--gold);
+    }
+
+    .lb-row.winner-1 {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.22), var(--bg-card-soft));
+      border-left-color: #fbbf24;
+    }
+
+    .lb-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .progress-bar-mini {
+      width: 120px;
+      height: 6px;
+      background: var(--bg-dark);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+
+    .progress-bar-mini-fill {
+      height: 100%;
+      background: var(--gold);
+    }
+
+    /* Report Card Solo */
+    .report-card {
+      background: var(--bg-dark);
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      padding: 20px 16px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .score-big {
+      font-size: 42px;
+      font-weight: 800;
+      color: var(--gold);
+      margin: 6px 0;
+    }
+
+    .rank-badge {
+      display: inline-block;
+      background: var(--gold);
+      color: #0f172a;
+      font-weight: 850;
+      padding: 5px 15px;
+      border-radius: 999px;
+      font-size: 12px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .review-list {
+      text-align: left;
+      margin-top: 10px;
+      max-height: 200px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .review-item {
+      background: var(--bg-card-soft);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      border-left: 3px solid var(--red);
+    }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      z-index: 999;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .verb-table-wrap {
+      overflow-y: auto;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--bg-dark);
+      color: var(--gold);
+      position: sticky;
+      top: 0;
+    }
+
+    .footer-credit {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 16px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+
+  <!-- SCREEN 1: TITLE SCREEN -->
+  <section id="screen-start" class="screen active" style="text-align:center;">
+    <div class="badge-tag">SMAN 7 ENREKANG • BAHASA INGGRIS</div>
+    
+    <!-- DETECTIVE CHARACTER SVG -->
+    <div class="detective-visual-wrapper">
+      <div class="glow-radar"></div>
+      <svg class="detective-svg" width="140" height="140" viewBox="0 0 150 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M45 130 C45 90 105 90 105 130 Z" fill="#334155" stroke="#1e293b" stroke-width="2" />
+        <path d="M60 108 L75 135 L90 108 Z" fill="#f59e0b" />
+        <path d="M48 95 L65 110 L50 135 Z" fill="#0f172a" />
+        <path d="M102 95 L85 110 L100 135 Z" fill="#0f172a" />
+        <circle cx="75" cy="74" r="28" fill="#fed7aa" />
+        <path d="M55 70 C55 45, 95 45, 95 70 Z" fill="#451a03" />
+        <circle cx="64" cy="74" r="8" stroke="#1e293b" stroke-width="2.5" fill="#bae6fd" fill-opacity="0.2" />
+        <circle cx="86" cy="74" r="8" stroke="#1e293b" stroke-width="2.5" fill="#bae6fd" fill-opacity="0.2" />
+        <path d="M72 74 L78 74" stroke="#1e293b" stroke-width="2.5" />
+        <path d="M63 74 L65 74" stroke="#000" stroke-width="2.5" stroke-linecap="round" />
+        <path d="M85 74 L87 74" stroke="#000" stroke-width="2.5" stroke-linecap="round" />
+        <path d="M68 86 C70 83, 80 83, 82 86 C80 88, 70 88, 68 86 Z" fill="#172554" />
+        <path d="M43 62 C43 32, 107 32, 107 62 Z" fill="#3c2f2f" />
+        <ellipse cx="75" cy="40" rx="22" ry="12" fill="#4a3b32" />
+        <path d="M41 59 C41 55, 109 55, 109 59 L107 63 C107 63, 43 63, 41 59 Z" fill="#291a1a" />
+        <path d="M30 63 C30 63, 50 54, 75 58 C100 54, 120 63, 120 63" stroke="#291a1a" stroke-width="4" stroke-linecap="round" />
+        <path d="M71 31 L75 25 L79 31 Z" fill="#f59e0b" />
+        <g class="magnifier">
+          <rect x="100" y="103" width="7" height="34" rx="2.5" transform="rotate(-35 100 103)" fill="#78350f" stroke="#451a03" stroke-width="1.5" />
+          <circle cx="91" cy="91" r="18" stroke="#f59e0b" stroke-width="4" fill="#bae6fd" fill-opacity="0.45" />
+          <path d="M80 83 A 14 14 0 0 1 101 95" stroke="#fff" stroke-width="1.5" stroke-linecap="round" fill="none" />
+        </g>
+      </svg>
+    </div>
+
+    <h1>CHRONOS: <span>The Time Detective</span></h1>
+    <p style="font-size:14px;">Pecahkan anomali waktu dengan <strong>Simple Past Tense</strong>! Pilih mode permainan:</p>
+
+    <div class="mode-switch">
+      <div class="mode-card active" id="mode-solo-card" onclick="selectGameMode('solo')">
+        <span style="font-size:22px;">🕵️</span>
+        <strong>1 Orang (Individu)</strong>
+        <small>10 soal acak dari 40 kasus</small>
+      </div>
+      <div class="mode-card" id="mode-group-card" onclick="selectGameMode('group')">
+        <span style="font-size:22px;">👥</span>
+        <strong>Kelompok (2–4 Tim)</strong>
+        <small>Bergantian tiap 1 soal • Skor serentak</small>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="player-class">Kelas / Fase</label>
+      <select id="player-class">
+        <option value="X.1">Kelas X.1 (Fase E)</option>
+        <option value="X.2">Kelas X.2 (Fase E)</option>
+        <option value="X.3">Kelas X.3 (Fase E)</option>
+        <option value="XI.1">Kelas XI.1 (Fase F)</option>
+        <option value="XI.2">Kelas XI.2 (Fase F)</option>
+        <option value="XI.3">Kelas XI.3 (Fase F)</option>
+      </select>
+    </div>
+
+    <div id="solo-form-area" class="form-group">
+      <label for="player-name">Nama Lengkap Detektif (Siswa)</label>
+      <input type="text" id="player-name" placeholder="Ketik nama lengkapmu di sini..." />
+    </div>
+
+    <div id="group-form-area" class="form-group" style="display:none;">
+      <label for="group-count">Jumlah Kelompok Bermain</label>
+      <select id="group-count" onchange="renderGroupInputs()">
+        <option value="2">2 Kelompok (20 Soal Berbeda)</option>
+        <option value="3">3 Kelompok (30 Soal Berbeda)</option>
+        <option value="4" selected>4 Kelompok (40 Soal Berbeda)</option>
+      </select>
+
+      <div id="group-names-container" class="group-inputs-grid"></div>
+    </div>
+
+    <div id="start-error" class="error-msg">⚠️ Lengkapi nama pemain atau nama semua kelompok terlebih dahulu!</div>
+
+    <button type="button" class="btn btn-primary" id="btn-start-academy">
+      🚀 MASUK DETECTIVE ACADEMY
+    </button>
+    <button type="button" class="btn btn-secondary" id="btn-open-guide">
+      📖 Aturan Giliran Kelompok & Panduan
+    </button>
+
+    <div class="footer-credit">
+      Karya Digital Guru 2026 • Ardi Hajaruddin, S.Pd., Gr.
+    </div>
+  </section>
+
+  <!-- SCREEN 2: DETECTIVE ACADEMY -->
+  <section id="screen-academy" class="screen">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <span class="badge-tag" style="margin:0;">DETECTIVE ACADEMY</span>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="toggleModal('modal-handbook', true)">
+        📚 Kamus Verb 2
+      </button>
+    </div>
+    <h2>Briefing Materi: Simple Past Tense</h2>
+    <p style="font-size:14px;">Pelajari pola kalimat lampau di bawah ini sebelum memulai investigasi:</p>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" onclick="switchTab(0)">1. Verbal</button>
+      <button type="button" class="tab-btn" onclick="switchTab(1)">2. Nominal</button>
+      <button type="button" class="tab-btn" onclick="switchTab(2)">3. Time Signal</button>
+    </div>
+
+    <div id="tab-content-0" class="formula-card">
+      <strong>Kalimat Verbal (Menggunakan Kata Kerja / Verb)</strong>
+      <div class="formula-box">
+        (+) S + Verb 2 (went / visited)<br/>
+        (-) S + did not (didn't) + Verb 1<br/>
+        (?) Did + S + Verb 1 ?
+      </div>
+      <p style="font-size:13px;">Contoh: <em>She <strong>wrote</strong> a secret letter yesterday.</em><br/>Negatif: <em>She <strong>didn't write</strong> a secret letter.</em></p>
+    </div>
+
+    <div id="tab-content-1" class="formula-card" style="display:none;">
+      <strong>Kalimat Nominal (Tanpa Kata Kerja / Was & Were)</strong>
+      <div class="formula-box">
+        (+) S + was / were + Adj/Noun/Adv<br/>
+        (-) S + was / were + not + ...<br/>
+        (?) Was / Were + S + ... ?
+      </div>
+      <p style="font-size:13px;">• <strong>Was</strong>: I, He, She, It<br/>• <strong>Were</strong>: You, We, They<br/>Contoh: <em>They <strong>were</strong> in Makassar last week.</em></p>
+    </div>
+
+    <div id="tab-content-2" class="formula-card" style="display:none;">
+      <strong>Keterangan Waktu Lampau (Time Signals)</strong>
+      <div class="formula-box">
+        yesterday • last night • last week<br/>
+        two days ago • in 1945 • this morning
+      </div>
+      <p style="font-size:13px;">Petunjuk waktu ini menandakan kejadian telah selesai di masa lalu.</p>
+    </div>
+
+    <button type="button" class="btn btn-primary" onclick="initializeMatch()">
+      🕵️ SIAP BERTUGAS (MULAI KASUS)
+    </button>
+  </section>
+
+  <!-- SCREEN 3: ARENA INVESTIGASI -->
+  <section id="screen-game" class="screen">
+    <!-- Live Mini Scoreboard (Khusus Mode Kelompok) -->
+    <div id="live-teams-bar" class="live-teams-bar" style="display:none;"></div>
+
+    <!-- Spotlight Giliran Tim -->
+    <div id="turn-spotlight" class="turn-spotlight" style="display:none;">
+      <div>
+        <span style="font-size:11px; color:var(--text-muted); display:block;">GILIRAN MENJAWAB:</span>
+        <strong id="active-team-name" style="font-size:16px; color:var(--gold);">Kelompok 1</strong>
+      </div>
+      <span class="badge-tag" id="round-badge" style="margin:0;">RONDE 1 / 10</span>
+    </div>
+
+    <div class="hud-bar">
+      <div class="hud-item">Soal: <span id="hud-progress">1/10</span></div>
+      <div class="hud-item">Skor Tim Ini: <span id="hud-score">0</span></div>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="toggleModal('modal-handbook', true)">
+        📚 Kamus
+      </button>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted); margin-bottom:4px;">
+      <span>Time Energy</span>
+      <span id="energy-text">100%</span>
+    </div>
+    <div class="energy-bar-wrap">
+      <div id="energy-fill" class="energy-fill"></div>
+    </div>
+
+    <div class="case-file">
+      <div class="case-meta" id="case-level-tag">LEVEL 1 • TIME ANOMALY</div>
+      <h2 id="case-title" style="font-size:17px; margin-bottom:6px;">Case #01</h2>
+      <p id="case-story" style="font-size:14px;"></p>
+      <div class="dialogue-box" id="case-question"></div>
+    </div>
+
+    <div class="options-list" id="options-container"></div>
+
+    <div id="feedback-box" class="feedback-box">
+      <div class="feedback-title" id="feedback-title"></div>
+      <p id="feedback-text" style="font-size:14px;"></p>
+      <button type="button" class="btn btn-primary" id="next-btn" onclick="nextTurn()" style="margin-top:10px;">
+        Giliran Berikutnya ➔
+      </button>
+    </div>
+  </section>
+
+  <!-- SCREEN 4: CASE CLOSED REPORT -->
+  <section id="screen-report" class="screen">
+    <div class="badge-tag">CASE CLOSED REPORT • HASIL AKHIR</div>
+
+    <!-- Solo Report Card -->
+    <div id="solo-report-card" class="report-card">
+      <p style="font-size:13px; color:var(--text-muted);">LAPORAN PENYELESAIAN MISI AGEN</p>
+      <h2 id="rep-name" style="margin:4px 0 2px; color:var(--text-light); justify-content:center;">Nama Agen</h2>
+      <p id="rep-class" style="font-size:13px; color:var(--gold); font-weight:700;">Kelas</p>
+
+      <div class="score-big" id="rep-score">0</div>
+      <div class="rank-badge" id="rep-rank">ROOKIE DETECTIVE</div>
+      <p id="rep-accuracy" style="font-size:14px;">Akurasi Jawaban: 0% (0/10 Benar)</p>
+    </div>
+
+    <!-- Group Simultaneous Final Scoreboard -->
+    <div id="group-leaderboard-card" class="leaderboard-card" style="display:none;">
+      <h2 style="font-size:18px; justify-content:center; margin-bottom:4px;">🏆 TOTAL SKOR AKHIR SEMUA TIM</h2>
+      <p id="rep-group-class" style="text-align:center; font-size:12px; color:var(--text-muted); margin-bottom:14px;">Kelas • SMAN 7 Enrekang</p>
+      <div id="leaderboard-list"></div>
+    </div>
+
+    <!-- Review Section -->
+    <div id="review-section" style="display:none;">
+      <strong style="font-size:14px; color:var(--gold);">Catatan Forensik (Evaluasi Jawaban Salah):</strong>
+      <div class="review-list" id="review-list"></div>
+    </div>
+
+    <button type="button" class="btn btn-primary" onclick="copyReport()">
+      📋 Salin Skor Semua Tim untuk Dikirim ke Guru
+    </button>
+    <button type="button" class="btn btn-secondary" onclick="restartGame()">
+      🔄 Main Ulang Misi (Acak Soal Baru)
+    </button>
+  </section>
+
+</div>
+
+<!-- MODAL: DETECTIVE HANDBOOK -->
+<div id="modal-handbook" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 style="margin:0; font-size:18px;">📚 Detective Handbook (Verb 2)</h2>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="toggleModal('modal-handbook', false)">✕ Tutup</button>
+    </div>
+    <input type="text" id="verb-search" placeholder="Cari kata kerja (misal: go, tulis, see, buy)..." onkeyup="filterVerbs()" />
+    <div class="verb-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Verb 1</th>
+            <th>Verb 2 (Past)</th>
+            <th>Jenis</th>
+            <th>Arti</th>
+          </tr>
+        </thead>
+        <tbody id="verb-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: PANDUAN BERMAIN -->
+<div id="modal-guide" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 style="margin:0; font-size:18px;">📖 Aturan Giliran Kelompok</h2>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="toggleModal('modal-guide', false)">✕ Tutup</button>
+    </div>
+    <p style="font-size:14px; margin-bottom:10px; line-height:1.6;">
+      • <strong>Bergantian Setiap 1 Soal:</strong> Kelompok 1 menjawab soal ronde ke-1, lalu langsung bergantian ke Kelompok 2, 3, dan 4 sebelum masuk ke ronde berikutnya.<br/>
+      • <strong>40 Soal Unik Tanpa Kembar:</strong> Setiap tim mendapatkan 10 soal yang berbeda dari tim lain.<br/>
+      • <strong>Skor Akhir Serentak:</strong> Setelah seluruh ronde selesai, papan skor total semua kelompok langsung ditampilkan bersamaan.<br/>
+      • Gunakan tombol <strong>📚 Kamus</strong> kapan saja untuk mengecek daftar kata kerja lampau (Verb 2).
+    </p>
+    <button type="button" class="btn btn-primary" onclick="toggleModal('modal-guide', false)">Siap Mengerti!</button>
+  </div>
+</div>
+
+<script>
+  // --- SAFE SOUND EFFECTS ---
+  let audioCtx = null;
+  function playTone(type) {
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      const now = audioCtx.currentTime;
+      if (type === 'click') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      } else if (type === 'correct') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.1);
+        osc.frequency.setValueAtTime(783.99, now + 0.2);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+        osc.start(now);
+        osc.stop(now + 0.4);
+      } else if (type === 'wrong') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.linearRampToValueAtTime(150, now + 0.28);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      }
+    } catch (e) {}
+  }
+
+  // --- VERB HANDBOOK DATA ---
+  const verbList = [
+    { v1: "go", v2: "went", type: "Irregular", meaning: "pergi" },
+    { v1: "write", v2: "wrote", type: "Irregular", meaning: "menulis" },
+    { v1: "see", v2: "saw", type: "Irregular", meaning: "melihat" },
+    { v1: "take", v2: "took", type: "Irregular", meaning: "mengambil" },
+    { v1: "find", v2: "found", type: "Irregular", meaning: "menemukan" },
+    { v1: "put", v2: "put", type: "Irregular", meaning: "meletakkan" },
+    { v1: "leave", v2: "left", type: "Irregular", meaning: "meninggalkan" },
+    { v1: "bring", v2: "brought", type: "Irregular", meaning: "membawa" },
+    { v1: "hide", v2: "hid", type: "Irregular", meaning: "menyembunyikan" },
+    { v1: "speak", v2: "spoke", type: "Irregular", meaning: "berbicara" },
+    { v1: "read", v2: "read (red)", type: "Irregular", meaning: "membaca" },
+    { v1: "buy", v2: "bought", type: "Irregular", meaning: "membeli" },
+    { v1: "give", v2: "gave", type: "Irregular", meaning: "memberi" },
+    { v1: "keep", v2: "kept", type: "Irregular", meaning: "menyimpan" },
+    { v1: "send", v2: "sent", type: "Irregular", meaning: "mengirim" },
+    { v1: "steal", v2: "stole", type: "Irregular", meaning: "mencuri" },
+    { v1: "break", v2: "broke", type: "Irregular", meaning: "memecahkan" },
+    { v1: "meet", v2: "met", type: "Irregular", meaning: "bertemu" },
+    { v1: "make", v2: "made", type: "Irregular", meaning: "membuat" },
+    { v1: "come", v2: "came", type: "Irregular", meaning: "datang" },
+    { v1: "arrive", v2: "arrived", type: "Regular", meaning: "tiba" },
+    { v1: "visit", v2: "visited", type: "Regular", meaning: "mengunjungi" },
+    { v1: "open", v2: "opened", type: "Regular", meaning: "membuka" },
+    { v1: "study", v2: "studied", type: "Regular", meaning: "belajar" },
+    { v1: "protect", v2: "protected", type: "Regular", meaning: "melindungi" },
+    { v1: "discover", v2: "discovered", type: "Regular", meaning: "menemukan (riset)" },
+    { v1: "lock", v2: "locked", type: "Regular", meaning: "mengunci" },
+    { v1: "repair", v2: "repaired", type: "Regular", meaning: "memperbaiki" }
+  ];
+
+  function renderVerbs(list) {
+    const tbody = document.getElementById('verb-tbody');
+    if (!tbody) return;
+    tbody.innerHTML = list.map(item => `
+      <tr>
+        <td>${item.v1}</td>
+        <td><strong style="color:#f59e0b;">${item.v2}</strong></td>
+        <td>${item.type}</td>
+        <td>${item.meaning}</td>
+      </tr>
+    `).join('');
+  }
+
+  function filterVerbs() {
+    const q = document.getElementById('verb-search').value.toLowerCase();
+    const filtered = verbList.filter(v =>
+      v.v1.includes(q) || v.v2.includes(q) || v.meaning.includes(q)
+    );
+    renderVerbs(filtered);
+  }
+
+  // --- 40 GAME CASES DATABASE ---
+  const allCases = [
+    {
+      level: "VERBAL AFFIRMATIVE",
+      title: "Case #01: The Proclamation Typewriter",
+      story: "Jakarta, 17 Agustus 1945 dini hari. Naskah bersejarah baru saja diketik oleh Sayuti Melik sebelum dibacakan pada pagi hari.",
+      question: "Sayuti Melik ______ the proclamation text carefully last night.",
+      options: ["typed", "types", "typing"],
+      answer: 0,
+      feedback: "Kata keterangan 'last night' menunjukkan waktu lampau. Kata kerja beraturan 'type' berubah menjadi Verb 2 'typed'."
+    },
+    {
+      level: "IRREGULAR VERB",
+      title: "Case #02: The Vanished Royal Seal",
+      story: "Kerajaan Gowa, Abad ke-17. Penjaga istana melaporkan bahwa utusan kerajaan pergi membawa stempel emas sebelum matahari terbit.",
+      question: "The royal messenger ______ to the harbor two hours ago.",
+      options: ["goed", "went", "goes"],
+      answer: 1,
+      feedback: "'Go' adalah Irregular Verb. Bentuk Verb 2 dari 'go' adalah 'went', bukan 'goed'."
+    },
+    {
+      level: "IRREGULAR VERB",
+      title: "Case #03: The Hidden Ancient Map",
+      story: "Arsip Museum Nasional, 1998. Seorang arkeolog menemukan peta tua yang tersembunyi di balik lukisan tua.",
+      question: "Dr. Ardi ______ the secret map inside an old wooden box yesterday.",
+      options: ["finded", "finds", "found"],
+      answer: 2,
+      feedback: "Kata kerja 'find' termasuk Irregular Verb yang bentuk Verb 2-nya berubah menjadi 'found'."
+    },
+    {
+      level: "NOMINAL SENTENCE",
+      title: "Case #04: The Alibi at Fort Rotterdam",
+      story: "Makassar, 1950. Dua orang saksi mata mengaku berada di Benteng Fort Rotterdam saat kejadian berlangsung.",
+      question: "The two witnesses ______ at Fort Rotterdam yesterday afternoon.",
+      options: ["was", "were", "are"],
+      answer: 1,
+      feedback: "Subjek 'The two witnesses' adalah jamak (They), sehingga kalimat nominal lampau menggunakan 'were'."
+    },
+    {
+      level: "NOMINAL SENTENCE",
+      title: "Case #05: The Silent Telegraph Room",
+      story: "Stasiun Telegraf, 1946. Ruang operator tampak terkunci rapat dan kosong ketika inspektur tiba.",
+      question: "The telegraph room ______ completely empty last night.",
+      options: ["was", "were", "is"],
+      answer: 0,
+      feedback: "Subjek 'The telegraph room' bersifat tunggal (It), maka to be bentuk lampau yang tepat adalah 'was'."
+    },
+    {
+      level: "NEGATIVE SENTENCE",
+      title: "Case #06: The Forged Diary Entry",
+      story: "Tersangka mengaku menulis catatan harian itu kemarin, namun tinta pada buku tersebut masih basah hari ini.",
+      question: "Suspect: 'I ______ that diary entry yesterday! Someone framed me.'",
+      options: ["didn't wrote", "didn't write", "not wrote"],
+      answer: 1,
+      feedback: "Setelah 'didn't', kata kerja harus kembali ke bentuk dasar (Verb 1: write)."
+    },
+    {
+      level: "INTERROGATIVE SENTENCE",
+      title: "Case #07: Interrogation at the Harbor",
+      story: "Detektif menginterogasi nakhoda kapal mengenai waktu kedatangan kapal kargo misterius.",
+      question: "Detective: 'What time ______ the cargo ship arrive at the port?'",
+      options: ["did", "was", "does"],
+      answer: 0,
+      feedback: "Karena terdapat kata kerja utama 'arrive' (Verb 1), kalimat tanya Simple Past menggunakan 'did'."
+    },
+    {
+      level: "IRREGULAR VERB",
+      title: "Case #08: The Unmoved Artifact",
+      story: "Kurator museum meletakkan artefak jam pasir di lemari kaca sebelum alarm berbunyi.",
+      question: "The curator ______ the hourglass inside the glass cabinet before leaving.",
+      options: ["putted", "puts", "put"],
+      answer: 2,
+      feedback: "'Put' memiliki bentuk Verb 1, Verb 2, dan Verb 3 yang tetap sama, yaitu 'put'."
+    },
+    {
+      level: "IRREGULAR VERB",
+      title: "Case #09: The Midnight Footprints",
+      story: "Penjaga malam melihat seseorang berlari melintasi halaman sekolah saat hujan turun.",
+      question: "Guard: 'I ______ a suspicious shadow near the library at 11 PM.'",
+      options: ["saw", "seen", "see"],
+      answer: 0,
+      feedback: "Bentuk Verb 2 dari 'see' adalah 'saw'."
+    },
+    {
+      level: "REGULAR VERB",
+      title: "Case #10: Restoring the Timeline",
+      story: "Para agen berhasil melindungi dokumen sejarah dari pencurian lintas waktu.",
+      question: "Finally, the time agents ______ the historical artifact safely.",
+      options: ["protect", "protected", "protecting"],
+      answer: 1,
+      feedback: "Kata kerja beraturan 'protect' ditambah '-ed' menjadi 'protected'."
+    },
+    {
+      level: "IRREGULAR VERB",
+      title: "Case #11: The Stolen Crown Jewel",
+      story: "Museum London, 1924. Pencuri bertopeng mengambil permata mahkota tepat saat lampu padam.",
+      question: "The masked thief ______ the royal diamond during the blackout.",
+      options: ["taked", "took", "takes"],
+      answer: 1,
+      feedback: "Bentuk lampau (Verb 2) dari 'take' adalah 'took'."
+    },
+    {
+      level: "REGULAR VERB",
+      title: "Case #12: The Locked Vault",
+      story: "Bank Sentral, 1965. Kepala keamanan mengunci brankas besi sebelum meninggalkan gedung.",
+      question: "The security chief ______ the iron vault securely at 6 PM yesterday.",
+      options: ["locked", "lock", "locking"],
+      answer: 0,
+      feedback: "'Lock' merupakan Regular Verb sehingga menjadi 'locked'."
+    },
+    {
+      level: "IRREGULAR VERB",
+      title: "Case #13: The Secret Telegram",
+      story: "Kantor Berita, 1945. Seorang jurnalis mengirim pesan rahasia melalui saluran bawah tanah.",
+      question: "The journalist ______ an urgent telegram to Makassar last night.",
+      options: ["sended", "sent", "send"],
+      answer: 1,
+      feedback: "Kata kerja 'send' berubah menjadi 'sent' pada bentuk Verb 2."
+    },
+    {
+      level: "NEGATIVE SENTENCE",
+      title: "Case #14: The Missing Key",
+      story: "Asisten laboratorium menyangkal telah membuka pintu ruang mesin waktu semalam.",
+      question: "Assistant: 'I ______ the time machine door last night!'",
+      options: ["didn't opened", "didn't open", "wasn't open"],
+      answer: 1,
+      feedback: "Setelah 'didn't', kata kerja kembali ke Verb 1 ('open')."
+    },
+    {
+      level: "NOMINAL SENTENCE",
+      title: "Case #15: Weather at Mount Latimojong",
+      story: "Ekspedisi Enrekang, 1982. Tim pendaki mencatat kondisi cuaca yang sangat dingin di puncak gunung.",
+      question: "The weather on Mount Latimojong ______ extremely cold last night.",
+      options: ["were", "was", "is"],
+      answer: 1,
+      feedback: "Subjek 'The weather' adalah tunggal (It), sehingga menggunakan 'was'."
+    },
+    {
+      level: "INTERROGATIVE SENTENCE",
+      title: "Case #16: The Midnight Visitor",
+      story: "Detektif menanyakan kepada penjaga gerbang apakah ia melihat seseorang masuk ke aula.",
+      question: "Detective: '______ you see anyone enter the hall two hours ago?'",
+      options: ["Did", "Were", "Do"],
+      answer: 0,
+      feedback: "Kalimat tanya verbal Simple Past diawali dengan 'Did'."
+    },
+    {
+      level: "IRREGULAR VERB",
+      title: "Case #17: The Ancient Manuscript",
+      story: "Perpustakaan Tua, 1910. Seorang sejarawan membeli naskah kuno dari pedagang keliling.",
+      question: "The historian ______ the rare manuscript from an antique collector.",
+      options: ["buyed", "bought", "buys"],
+      answer: 1,
+      feedback: "Bentuk Verb 2 dari 'buy' adalah 'bought'."
+    },
+    {
+      level: "REGULAR VERB",
+      title: "Case #18: Signal in the Observatory",
+      story: "Observatorium Bosscha, 1975. Para astronom mempelajari lintasan komet langka sepanjang malam.",
+      question: "The astronomers ______ the comet's orbit carefully last week.",
+      options: ["studyed", "studied", "studies"],
+      answer: 1,
+      feedback: "Kata kerja berakhiran konsonan + 'y' ('study') berubah menjadi 'studied'."
+    },
+    {
+      level: "IRREGULAR VERB",
+      title: "Case #19: The Broken Chronometer",
+      story: "Laboratorium Waktu, kemarin sore. Seseorang tidak sengaja menjatuhkan dan memecahkan jam pengukur waktu.",
+      question: "Someone accidentally ______ the golden chronometer yesterday.",
+      options: ["breaked", "broke", "broken"],
+      answer: 1,
+      feedback: "Bentuk Verb 2 dari 'break' adalah 'broke'."
+    },
+    {
+      level: "NOMINAL SENTENCE",
+      title: "Case #20: Suspects in the Train",
+      story: "Stasiun Kereta, 1930. Tiga penumpang dicurigai berada di gerbong barang saat kereta berhenti.",
+      question: "Three passengers ______ inside the cargo carriage when the train stopped.",
+      options: ["was", "were", "are"],
+      answer: 1,
+      feedback: "Subjek 'Three passengers' bersifat jamak (They), maka menggunakan 'were'."
+    },
+    {
+      level: "IRREGULAR VERB",
+      title: "Case #21: The Secret Meeting",
+      story: "Pelabuhan Paotere, 1948. Dua kapten kapal bertemu secara diam-diam di dermaga utara.",
+      question: "The two captains ______ secretly at Paotere harbor last night.",
+      options: ["meeted", "met", "meet"],
+      answer: 1,
+      feedback: "Bentuk Verb 2 dari 'meet' adalah 'met'."
+    },
+    {
+      level: "NEGATIVE SENTENCE",
+      title: "Case #22: Empty Treasure Chest",
+      story: "Ekspedisi laut melaporkan bahwa mereka tidak menemukan emas di dalam peti karam tersebut.",
+      question: "The divers ______ any gold inside the sunken chest.",
+      options: ["didn't found", "didn't find", "not find"],
+      answer: 1,
+      feedback: "Gunakan 'didn't + Verb 1' ('find')."
+    },
+    {
+      level: "IRREGULAR VERB",
+      title: "Case #23: The Whispered Password",
+      story: "Markas Rahasia, 1955. Agen lapangan memberikan kata sandi kepada penjaga pintu utama.",
+      question: "The field agent ______ the secret password to the gatekeeper.",
+      options: ["gived", "gave", "gives"],
+      answer: 1,
+      feedback: "Bentuk Verb 2 dari 'give' adalah 'gave'."
+    },
+    {
+      level: "REGULAR VERB",
+      title: "Case #24: Expedition to Tana Toraja",
+      story: "Tahun 1990. Tim peneliti budaya mengunjungi desa adat untuk mendokumentasikan sejarah lokal.",
+      question: "The cultural researchers ______ the traditional village in 1990.",
+      options: ["visited", "visit", "visiting"],
+      answer: 0,
+      feedback: "Regular verb 'visit' menjadi 'visited' untuk kejadian lampau."
+    },
+    {
+      level: "INTERROGATIVE SENTENCE",
+      title: "Case #25: Where Were You?",
+      story: "Inspektur menanyakan keberadaan saksi utama pada malam terjadinya pencurian lukisan.",
+      question: "Inspector: 'Where ______ you at 9 PM last night?'",
+      options: ["was", "were", "did"],
+      answer: 1,
+      feedback: "Kalimat nominal dengan subjek 'you' menggunakan 'were'."
+    },
+    {
+      level: "IRREGULAR VERB",
+      title: "Case #26: The Hidden Blueprint",
+      story: "Arsitek istana menyembunyikan cetak biru ruang rahasia di balik rak buku.",
+      question: "The architect ______ the secret blueprint behind the bookshelf.",
+      options: ["hided", "hid", "hides"],
+      answer: 1,
+      feedback: "Bentuk Verb 2 dari 'hide' adalah 'hid'."
+    },
+    {
+      level: "REGULAR VERB",
+      title: "Case #27: Repairing the Time Portal",
+      story: "Teknisi Chronos memperbaiki sirkuit portal waktu yang rusak akibat badai magnetik.",
+      question: "The engineers ______ the damaged time portal two hours ago.",
+      options: ["repaired", "repair", "repairs"],
+      answer: 0,
+      feedback: "Kata kerja beraturan 'repair' menjadi 'repaired'."
+    },
+    {
+      level: "IRREGULAR VERB",
+      title: "Case #28: The Coded Letter",
+      story: "Detektif membaca surat berkode yang ditinggalkan di atas meja kerja profesor.",
+      question: "Detective Chronos ______ the coded letter carefully this morning.",
+      options: ["readed", "read", "reads"],
+      answer: 1,
+      feedback: "'Read' memiliki tulisan yang sama pada Verb 1 dan Verb 2 ('read', dibaca /red/)."
+    },
+    {
+      level: "NEGATIVE SENTENCE",
+      title: "Case #29: No Signal from the Past",
+      story: "Komandan melaporkan bahwa tim ekspedisi tidak datang ke titik penjemputan kemarin.",
+      question: "The expedition team ______ to the pickup point yesterday.",
+      options: ["didn't came", "didn't come", "wasn't come"],
+      answer: 1,
+      feedback: "Setelah 'didn't', gunakan Verb 1 ('come')."
+    },
+    {
+      level: "NOMINAL SENTENCE",
+      title: "Case #30: The Nervous Witness",
+      story: "Ruang Interogasi, 1970. Saksi kunci terlihat sangat gugup saat ditanya mengenai jam kejadian.",
+      question: "The key witness ______ very nervous during the interrogation.",
+      options: ["was", "were", "are"],
+      answer: 0,
+      feedback: "Subjek 'The key witness' tunggal, sehingga menggunakan 'was'."
+    },
+    {
+      level: "IRREGULAR VERB",
+      title: "Case #31: The Diplomatic Speech",
+      story: "Konferensi Asia-Afrika, Bandung 1955. Para delegasi berbicara mengenai perdamaian dunia.",
+      question: "The delegates ______ about world peace at the 1955 conference.",
+      options: ["speaked", "spoke", "spoken"],
+      answer: 1,
+      feedback: "Bentuk Verb 2 dari 'speak' adalah 'spoke'."
+    },
+    {
+      level: "REGULAR VERB",
+      title: "Case #32: The New Island Discovery",
+      story: "Catatan Pelayaran, 1605. Para pelaut menemukan jalur perdagangan baru di kepulauan timur.",
+      question: "The sailors ______ a new trade route in the eastern archipelago.",
+      options: ["discovered", "discover", "discovering"],
+      answer: 0,
+      feedback: "Kata kerja beraturan 'discover' menjadi 'discovered'."
+    },
+    {
+      level: "IRREGULAR VERB",
+      title: "Case #33: The Smuggled Evidence",
+      story: "Pelabuhan Sunda Kelapa, 1890. Kurir rahasia membawa kotak berisi dokumen penting ke kapal.",
+      question: "The secret courier ______ a wooden box onto the ship last night.",
+      options: ["bringed", "brought", "brings"],
+      answer: 1,
+      feedback: "Bentuk Verb 2 dari 'bring' adalah 'brought'."
+    },
+    {
+      level: "INTERROGATIVE SENTENCE",
+      title: "Case #34: Tracing the Suspect",
+      story: "Detektif menanyakan ke mana tersangka pergi setelah meninggalkan stasiun kereta.",
+      question: "Detective: 'Where ______ the suspect go after leaving the station?'",
+      options: ["did", "was", "were"],
+      answer: 0,
+      feedback: "Karena ada kata kerja utama 'go' (Verb 1), gunakan 'did'."
+    },
+    {
+      level: "IRREGULAR VERB",
+      title: "Case #35: The Leftover Clue",
+      story: "Tersangka meninggalkan sarung tangan hitam di dekat gerbang museum.",
+      question: "The suspect ______ a black glove near the museum gate.",
+      options: ["leaved", "left", "leaves"],
+      answer: 1,
+      feedback: "Bentuk Verb 2 dari 'leave' adalah 'left'."
+    },
+    {
+      level: "NOMINAL SENTENCE",
+      title: "Case #36: Absent from Duty",
+      story: "Laporan jaga menunjukkan bahwa dua penjaga tidak berada di pos pengawasan semalam.",
+      question: "Two guards ______ not at the watchtower when the alarm rang.",
+      options: ["was", "were", "did"],
+      answer: 1,
+      feedback: "Subjek 'Two guards' jamak (They), maka menggunakan 'were'."
+    },
+    {
+      level: "IRREGULAR VERB",
+      title: "Case #37: The Secret Invention",
+      story: "Bengkel Penemu, 1879. Sang ilmuwan membuat prototipe lampu pijar pertama di laboratoriumnya.",
+      question: "The scientist ______ the first prototype in his laboratory.",
+      options: ["maked", "made", "makes"],
+      answer: 1,
+      feedback: "'Make' berubah menjadi 'made' pada bentuk Verb 2."
+    },
+    {
+      level: "REGULAR VERB",
+      title: "Case #38: Arrival of the Envoy",
+      story: "Istana Kerajaan, kemarin pagi. Utusan dari seberang lautan tiba tepat waktu.",
+      question: "The envoy from across the sea ______ at the palace yesterday morning.",
+      options: ["arrived", "arrive", "arrives"],
+      answer: 0,
+      feedback: "Regular verb 'arrive' menjadi 'arrived'."
+    },
+    {
+      level: "IRREGULAR VERB",
+      title: "Case #39: The Safe Keeper",
+      story: "Kepala arsip menyimpan kunci cadangan di dalam laci besi selama bertahun-tahun.",
+      question: "The head archivist ______ the spare key inside an iron drawer.",
+      options: ["keeped", "kept", "keeps"],
+      answer: 1,
+      feedback: "Bentuk Verb 2 dari 'keep' adalah 'kept'."
+    },
+    {
+      level: "INTERROGATIVE SENTENCE",
+      title: "Case #40: Closing the Time Rift",
+      story: "Misi terakhir! Kapten bertanya apakah semua agen berhasil menutup celah waktu.",
+      question: "Captain: '______ all agents complete their timeline missions safely?'",
+      options: ["Did", "Were", "Was"],
+      answer: 0,
+      feedback: "Terdapat kata kerja utama 'complete' (Verb 1), maka menggunakan 'Did'."
+    }
+  ];
+
+  // --- GAME STATE ---
+  let gameMode = 'solo'; // 'solo' or 'group'
+  let playerClass = '';
+  let soloName = '';
+  let teams = []; // [{ name, score, correctCount, energy, wrongLogs, questions }]
+  let activeTeamIdx = 0;
+  let currentRound = 0; // 0 to 9 (10 soal per tim)
+  const totalRounds = 10;
+
+  function shuffleArray(array) {
+    const copy = [...array];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function toggleModal(id, open) {
+    playTone('click');
+    const el = document.getElementById(id);
+    if (open) el.classList.add('open');
+    else el.classList.remove('open');
+  }
+
+  function selectGameMode(mode) {
+    playTone('click');
+    gameMode = mode;
+    document.getElementById('mode-solo-card').classList.toggle('active', mode === 'solo');
+    document.getElementById('mode-group-card').classList.toggle('active', mode === 'group');
+    document.getElementById('solo-form-area').style.display = (mode === 'solo') ? 'block' : 'none';
+    document.getElementById('group-form-area').style.display = (mode === 'group') ? 'block' : 'none';
+    document.getElementById('start-error').style.display = 'none';
+    if (mode === 'group') renderGroupInputs();
+  }
+
+  function renderGroupInputs() {
+    const count = parseInt(document.getElementById('group-count').value, 10);
+    const container = document.getElementById('group-names-container');
+    let html = '';
+    for (let i = 1; i <= count; i++) {
+      html += `
+        <div>
+          <label for="team-name-${i}" style="font-size:11px;">Kelompok ${i}</label>
+          <input type="text" id="team-name-${i}" value="Kelompok ${i}" placeholder="Nama Tim ${i}" />
+        </div>
+      `;
+    }
+    container.innerHTML = html;
+  }
+
+  function goToAcademy() {
+    playTone('click');
+    const errBox = document.getElementById('start-error');
+    playerClass = document.getElementById('player-class').value;
+
+    if (gameMode === 'solo') {
+      const nameVal = document.getElementById('player-name').value.trim();
+      if (!nameVal) {
+        errBox.textContent = "⚠️ Silakan ketik Nama Lengkap Anda terlebih dahulu, Agen!";
+        errBox.style.display = 'block';
+        document.getElementById('player-name').focus();
+        return;
+      }
+      soloName = nameVal;
+    } else {
+      const count = parseInt(document.getElementById('group-count').value, 10);
+      for (let i = 1; i <= count; i++) {
+        const val = document.getElementById(`team-name-${i}`).value.trim();
+        if (!val) {
+          errBox.textContent = `⚠️ Mohon isi nama Kelompok ${i} terlebih dahulu!`;
+          errBox.style.display = 'block';
+          return;
+        }
+      }
+    }
+
+    errBox.style.display = 'none';
+    renderVerbs(verbList);
+    showScreen('screen-academy');
+  }
+
+  function switchTab(idx) {
+    playTone('click');
+    document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+      btn.classList.toggle('active', i === idx);
+    });
+    for (let i = 0; i < 3; i++) {
+      document.getElementById(`tab-content-${i}`).style.display = (i === idx) ? 'block' : 'none';
+    }
+  }
+
+  function initializeMatch() {
+    playTone('click');
+    const shuffledPool = shuffleArray(allCases);
+    teams = [];
+
+    if (gameMode === 'solo') {
+      teams.push({
+        name: soloName,
+        score: 0,
+        correctCount: 0,
+        energy: 100,
+        wrongLogs: [],
+        questions: shuffledPool.slice(0, totalRounds)
+      });
+    } else {
+      const count = parseInt(document.getElementById('group-count').value, 10);
+      for (let i = 0; i < count; i++) {
+        const tName = document.getElementById(`team-name-${i + 1}`).value.trim();
+        const startIdx = i * totalRounds;
+        const endIdx = startIdx + totalRounds;
+        teams.push({
+          name: tName,
+          score: 0,
+          correctCount: 0,
+          energy: 100,
+          wrongLogs: [],
+          questions: shuffledPool.slice(startIdx, endIdx)
+        });
+      }
+    }
+
+    activeTeamIdx = 0;
+    currentRound = 0;
+    loadTurn();
+    showScreen('screen-game');
+  }
+
+  function renderLiveScoreboard() {
+    const bar = document.getElementById('live-teams-bar');
+    if (gameMode === 'solo') {
+      bar.style.display = 'none';
+      return;
+    }
+    bar.style.display = 'grid';
+    bar.innerHTML = teams.map((t, idx) => `
+      <div class="mini-team-pill ${idx === activeTeamIdx ? 'active-turn' : ''}">
+        <span class="t-name">${idx === activeTeamIdx ? '▶ ' : ''}${t.name}</span>
+        <span class="t-score">${t.score}</span>
+      </div>
+    `).join('');
+  }
+
+  function updateHUD() {
+    const currentTeam = teams[activeTeamIdx];
+    renderLiveScoreboard();
+
+    const spotlight = document.getElementById('turn-spotlight');
+    if (gameMode === 'group') {
+      spotlight.style.display = 'flex';
+      document.getElementById('active-team-name').textContent = currentTeam.name;
+      document.getElementById('round-badge').textContent = `RONDE ${currentRound + 1} / ${totalRounds}`;
+    } else {
+      spotlight.style.display = 'none';
+    }
+
+    document.getElementById('hud-progress').textContent = `${currentRound + 1}/${totalRounds}`;
+    document.getElementById('hud-score').textContent = currentTeam.score;
+    document.getElementById('energy-text').textContent = `${currentTeam.energy}%`;
+
+    const fill = document.getElementById('energy-fill');
+    fill.style.width = `${currentTeam.energy}%`;
+    fill.style.background = currentTeam.energy <= 30 ? '#ef4444' : 'linear-gradient(90deg, #10b981, #f59e0b)';
+  }
+
+  function loadTurn() {
+    const currentTeam = teams[activeTeamIdx];
+    const c = currentTeam.questions[currentRound];
+    updateHUD();
+
+    document.getElementById('case-level-tag').textContent = `${c.level} • SOAL #${currentRound + 1}`;
+    document.getElementById('case-title').textContent = c.title;
+    document.getElementById('case-story').textContent = c.story;
+    document.getElementById('case-question').innerHTML = c.question.replace(
+      '______',
+      '<span class="blank-slot" id="slot-preview">?</span>'
+    );
+
+    const fb = document.getElementById('feedback-box');
+    fb.className = 'feedback-box';
+
+    const optContainer = document.getElementById('options-container');
+    const letters = ['A', 'B', 'C'];
+    optContainer.innerHTML = c.options.map((opt, i) => `
+      <button type="button" class="option-btn" id="opt-${i}" onclick="checkAnswer(${i})">
+        <span class="opt-letter">${letters[i]}</span>
+        <span>${opt}</span>
+      </button>
+    `).join('');
+  }
+
+  function checkAnswer(selectedIdx) {
+    const currentTeam = teams[activeTeamIdx];
+    const c = currentTeam.questions[currentRound];
+    const buttons = document.querySelectorAll('.option-btn');
+    buttons.forEach(b => b.disabled = true);
+
+    const slot = document.getElementById('slot-preview');
+    slot.textContent = c.options[c.answer];
+
+    const fb = document.getElementById('feedback-box');
+    const fbTitle = document.getElementById('feedback-title');
+    const fbText = document.getElementById('feedback-text');
+
+    if (selectedIdx === c.answer) {
+      playTone('correct');
+      document.getElementById(`opt-${selectedIdx}`).classList.add('correct');
+      currentTeam.score += 10;
+      currentTeam.correctCount++;
+      fb.className = 'feedback-box show success';
+      fbTitle.textContent = `✅ Tepat! (+10 Poin untuk ${currentTeam.name})`;
+      fbTitle.style.color = "#6ee7b7";
+    } else {
+      playTone('wrong');
+      document.getElementById(`opt-${selectedIdx}`).classList.add('wrong');
+      document.getElementById(`opt-${c.answer}`).classList.add('correct');
+      currentTeam.energy = Math.max(10, currentTeam.energy - 15);
+      currentTeam.wrongLogs.push({
+        team: currentTeam.name,
+        title: c.title,
+        question: c.question.replace('______', `[${c.options[c.answer]}]`),
+        userAns: c.options[selectedIdx],
+        feedback: c.feedback
+      });
+      fb.className = 'feedback-box show error';
+      fbTitle.textContent = "❌ Analisis Kurang Tepat! (-15% Time Energy)";
+      fbTitle.style.color = "#fca5a5";
+    }
+
+    fbText.textContent = c.feedback;
+
+    // Tentukan label tombol giliran berikutnya
+    const nextBtn = document.getElementById('next-btn');
+    if (gameMode === 'solo') {
+      nextBtn.textContent = (currentRound === totalRounds - 1) ? "Lihat Laporan Akhir ➔" : "Kasus Berikutnya ➔";
+    } else {
+      const isLastTeamInRound = (activeTeamIdx === teams.length - 1);
+      const isLastRound = (currentRound === totalRounds - 1);
+      if (isLastTeamInRound && isLastRound) {
+        nextBtn.textContent = "🏆 Lihat Total Skor Semua Tim ➔";
+      } else {
+        const nextTeamIndex = (activeTeamIdx + 1) % teams.length;
+        const nextRoundNum = isLastTeamInRound ? currentRound + 2 : currentRound + 1;
+        nextBtn.textContent = `Giliran ${teams[nextTeamIndex].name} (Ronde ${nextRoundNum}) ➔`;
+      }
+    }
+
+    updateHUD();
+  }
+
+  function nextTurn() {
+    playTone('click');
+    if (gameMode === 'solo') {
+      if (currentRound < totalRounds - 1) {
+        currentRound++;
+        loadTurn();
+      } else {
+        showReport();
+      }
+    } else {
+      // Bergantian ke tim berikutnya setiap 1 soal
+      if (activeTeamIdx < teams.length - 1) {
+        activeTeamIdx++;
+        loadTurn();
+      } else if (currentRound < totalRounds - 1) {
+        activeTeamIdx = 0;
+        currentRound++;
+        loadTurn();
+      } else {
+        showReport();
+      }
+    }
+  }
+
+  function showReport() {
+    playTone('correct');
+    const soloCard = document.getElementById('solo-report-card');
+    const groupCard = document.getElementById('group-leaderboard-card');
+    const revSec = document.getElementById('review-section');
+    const revList = document.getElementById('review-list');
+
+    let allWrongLogs = [];
+
+    if (gameMode === 'solo') {
+      soloCard.style.display = 'block';
+      groupCard.style.display = 'none';
+
+      const t = teams[0];
+      const accuracy = Math.round((t.correctCount / totalRounds) * 100);
+      let rank = "ROOKIE TIME DETECTIVE";
+      if (t.score >= 90) rank = "🏆 MASTER TIME DETECTIVE";
+      else if (t.score >= 75) rank = "⭐ SENIOR TIME DETECTIVE";
+
+      document.getElementById('rep-name').textContent = t.name;
+      document.getElementById('rep-class').textContent = `Kelas ${playerClass} • SMAN 7 Enrekang`;
+      document.getElementById('rep-score').textContent = `${t.score} Poin`;
+      document.getElementById('rep-rank').textContent = rank;
+      document.getElementById('rep-accuracy').textContent = `Akurasi: ${accuracy}% (${t.correctCount}/${totalRounds} Kasus Tuntas)`;
+      allWrongLogs = t.wrongLogs;
+    } else {
+      soloCard.style.display = 'none';
+      groupCard.style.display = 'block';
+      document.getElementById('rep-group-class').textContent = `Kelas ${playerClass} • SMAN 7 Enrekang • ${totalRounds} Ronde Selesai`;
+
+      // Tampilkan semua tim secara bersamaan diurutkan dari skor tertinggi
+      const sortedTeams = [...teams].sort((a, b) => b.score - a.score);
+      const medals = ['🥇 JUARA 1', '🥈 JUARA 2', '🥉 JUARA 3', '🎖️ PERINGKAT 4'];
+
+      document.getElementById('leaderboard-list').innerHTML = sortedTeams.map((t, idx) => {
+        const acc = Math.round((t.correctCount / totalRounds) * 100);
+        return `
+          <div class="lb-row ${idx === 0 ? 'winner-1' : ''}">
+            <div>
+              <span style="font-size:11px; font-weight:800; color:#f59e0b; display:block;">${medals[idx] || `PERINGKAT ${idx + 1}`}</span>
+              <strong style="font-size:16px; color:#f8fafc;">${t.name}</strong>
+              <div class="progress-bar-mini">
+                <div class="progress-bar-mini-fill" style="width:${acc}%;"></div>
+              </div>
+              <small style="color:#94a3b8; font-size:12px;">Benar: ${t.correctCount}/${totalRounds} (${acc}%)</small>
+            </div>
+            <div style="text-align:right;">
+              <strong style="font-size:24px; color:#f59e0b; line-height:1;">${t.score}</strong><br/>
+              <small style="color:#94a3b8; font-size:11px; font-weight:700;">TOTAL POIN</small>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      teams.forEach(t => {
+        allWrongLogs = allWrongLogs.concat(t.wrongLogs);
+      });
+    }
+
+    if (allWrongLogs.length > 0) {
+      revSec.style.display = 'block';
+      revList.innerHTML = allWrongLogs.map(w => `
+        <div class="review-item">
+          <strong>${gameMode === 'group' ? `[${w.team}] ` : ''}${w.title}</strong><br/>
+          Jawaban: <span style="color:#fca5a5;">${w.userAns}</span> | Benar: <span style="color:#6ee7b7;">${w.question}</span><br/>
+          <span style="color:#cbd5e1;">${w.feedback}</span>
+        </div>
+      `).join('');
+    } else {
+      revSec.style.display = 'none';
+    }
+
+    showScreen('screen-report');
+  }
+
+  function copyReport() {
+    playTone('click');
+    let text = `LAPORAN CHRONOS: THE TIME DETECTIVE\nKelas: ${playerClass} - SMAN 7 Enrekang\n`;
+    if (gameMode === 'solo') {
+      const t = teams[0];
+      text += `Mode: Individu\nNama: ${t.name}\nSkor: ${t.score}/100 (${t.correctCount}/${totalRounds} Benar)`;
+    } else {
+      const sortedTeams = [...teams].sort((a, b) => b.score - a.score);
+      text += `Mode: Kelompok (${teams.length} Tim - ${totalRounds} Ronde)\n` + sortedTeams.map((t, i) =>
+        `${i + 1}. ${t.name}: ${t.score} Poin (${t.correctCount}/${totalRounds} Benar)`
+      ).join('\n');
+    }
+
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(() => {
+        alert("Rekap skor semua tim berhasil disalin! Silakan tempel (paste) ke WhatsApp atau Google Form.");
+      }).catch(() => { alert(text); });
+    } else {
+      alert(text);
+    }
+  }
+
+  function restartGame() {
+    playTone('click');
+    showScreen('screen-start');
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('btn-start-academy').addEventListener('click', goToAcademy);
+    document.getElementById('btn-open-guide').addEventListener('click', function() {
+      toggleModal('modal-guide', true);
+    });
+  });
+</script>
+</body>
+</html>
